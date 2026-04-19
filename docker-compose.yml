@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: goalsquad
+      POSTGRES_USER: goalsquad
+      POSTGRES_PASSWORD: goalsquad
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=true
+      - DB_HOST=db
+      - DB_NAME=goalsquad
+      - DB_USER=goalsquad
+      - DB_PASSWORD=goalsquad
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
